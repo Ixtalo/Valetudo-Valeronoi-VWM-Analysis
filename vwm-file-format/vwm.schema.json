@@ -1,0 +1,122 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "vwmDocument",
+  "description": "Valetudo WiFi Map Document – contains a robot vacuum map with WiFi signal measurements.",
+  "type": "object",
+  "required": ["version", "map", "measurements"],
+  "properties": {
+    "version": { "type": "integer", "const": 1 },
+    "measurements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["x", "y", "wifi", "data"],
+        "properties": {
+          "x": { "type": "integer", "description": "X pixel coordinate of the measurement" },
+          "y": { "type": "integer", "description": "Y pixel coordinate of the measurement" },
+          "wifi": { "type": "integer", "description": "WiFi network index" },
+          "data": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "description": "Signal strength values in dBm"
+          }
+        }
+      }
+    },
+    "map": {
+      "type": "object",
+      "required": ["__class", "pixelSize", "size", "metaData", "entities", "layers"],
+      "properties": {
+        "__class": { "type": "string", "const": "ValetudoMap" },
+        "pixelSize": { "type": "integer", "description": "Size of one pixel in mm" },
+        "size": {
+          "type": "object",
+          "required": ["x", "y"],
+          "properties": {
+            "x": { "type": "integer" },
+            "y": { "type": "integer" }
+          }
+        },
+        "metaData": {
+          "type": "object",
+          "properties": {
+            "nonce": { "type": "string", "format": "uuid" },
+            "totalLayerArea": { "type": "integer", "description": "Sum of all layer areas in cm²" },
+            "version": { "type": "integer" }
+          }
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["__class", "type", "metaData", "points"],
+            "properties": {
+              "__class": { "type": "string", "enum": ["PointMapEntity", "PolygonMapEntity", "PathMapEntity"] },
+              "type": { "type": "string", "enum": ["robot_position", "charger_location", "no_go_area", "path"] },
+              "metaData": {
+                "type": "object",
+                "properties": {
+                  "angle": { "type": "integer", "minimum": 0, "maximum": 360, "description": "Orientation in degrees" }
+                }
+              },
+              "points": {
+                "type": "array",
+                "items": { "type": "integer" },
+                "description": "Flat array of coordinates: [x1, y1, x2, y2, ...]"
+              }
+            }
+          }
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["__class", "type", "pixels", "compressedPixels", "dimensions", "metaData"],
+            "properties": {
+              "__class": { "type": "string", "const": "MapLayer" },
+              "type": { "type": "string", "enum": ["segment", "wall"] },
+              "pixels": { "type": "array", "items": { "type": "integer" }, "description": "Uncompressed pixels (usually empty)" },
+              "compressedPixels": {
+                "type": "array",
+                "items": { "type": "integer" },
+                "description": "RLE-encoded pixel data as flat triplets [x, y, runLength, ...]"
+              },
+              "dimensions": {
+                "type": "object",
+                "required": ["pixelCount", "x", "y"],
+                "properties": {
+                  "pixelCount": { "type": "integer" },
+                  "x": { "$ref": "#/$defs/axisStats" },
+                  "y": { "$ref": "#/$defs/axisStats" }
+                }
+              },
+              "metaData": {
+                "type": "object",
+                "required": ["area"],
+                "properties": {
+                  "active": { "type": "boolean", "description": "Whether the segment is currently being cleaned" },
+                  "area": { "type": "integer", "description": "Area in cm²" },
+                  "name": { "type": "string", "description": "Human-readable room name" },
+                  "segmentId": { "type": "string", "description": "Unique segment identifier (only for type=segment)" },
+                  "source": { "type": "string", "enum": ["regular"] }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "axisStats": {
+      "type": "object",
+      "required": ["avg", "max", "mid", "min"],
+      "properties": {
+        "avg": { "type": "integer" },
+        "max": { "type": "integer" },
+        "mid": { "type": "integer" },
+        "min": { "type": "integer" }
+      }
+    }
+  }
+}

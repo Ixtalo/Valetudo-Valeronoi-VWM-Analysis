@@ -1,0 +1,36 @@
+[project]
+name = "valeronoi-vwm-analysis"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Ixtalo",email = "ixtalo@users.noreply.github.com"}
+]
+readme = "README.md"
+requires-python = ">=3.12,<4"
+dependencies = [
+    "matplotlib (>=3.10.9,<4.0.0)",
+    "ipykernel (>=7.2.0,<8.0.0)",
+    "scipy (>=1.17.1,<2.0.0)",
+    "loguru (>=0.7.3,<0.8.0)",
+    "pydantic (>=2.13.4,<3.0.0)",
+    "tqdm (>=4.68.4,<5.0.0)",
+    "typer (>=0.26.8,<0.27.0)",
+    "rich (>=15.0.0,<16.0.0)",
+    "joblib (>=1.5.3,<2.0.0)",
+    "pandas (>=3.0.3,<4.0.0)",
+    "diskcache (>=5.6.3,<6.0.0)",
+    "plotly (>=6.8.0,<7.0.0)",
+    "streamlit (>=1.59.0,<2.0.0)"
+]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+package-mode = false
+
+[dependency-groups]
+dev = [
+    "ruff (>=0.15.20,<0.16.0)"
+]
